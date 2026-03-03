@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Social Science Quiz Class 10</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+body{
+font-family:Arial, sans-serif;
+margin:0;
+background:linear-gradient(to right,#eef2f7,#d9e4f5);
+}
+
+header{
+background:#0d47a1;
+color:white;
+padding:15px;
+text-align:center;
+}
+
+.timer{
+font-size:18px;
+color:#ffeb3b;
+font-weight:bold;
+}
+
+.container{
+display:flex;
+}
+
+.sidebar{
+width:25%;
+background:white;
+padding:15px;
+height:100vh;
+overflow-y:auto;
+border-right:2px solid #ddd;
+}
+
+.palette button{
+width:40px;
+height:40px;
+margin:5px;
+border:none;
+cursor:pointer;
+font-weight:bold;
+border-radius:5px;
+}
+
+.notVisited{background:#e0e0e0;}
+.answered{background:#4caf50;color:white;}
+.review{background:#ff9800;color:white;}
+.current{border:3px solid black;}
+
+.main{
+width:75%;
+padding:20px;
+}
+
+button{
+padding:10px 15px;
+margin:5px;
+cursor:pointer;
+background:#0d47a1;
+color:white;
+border:none;
+border-radius:5px;
+}
+
+button:hover{
+background:#1565c0;
+}
+
+.hidden{display:none;}
+
+.resultBox{
+background:white;
+padding:20px;
+margin-top:20px;
+border-radius:8px;
+box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+.correct{color:green;font-weight:bold;}
+.wrong{color:red;font-weight:bold;}
+.selectedCorrect{color:blue;font-weight:bold;}
+.notAttempted{color:gray;font-style:italic;}
+</style>
+</head>
+<body>
+
+<header class="mainHeader">
+    <h1>Social Science Quiz – Class 10</h1>
+    <h3>Taxsila Public School</h3>
+    <p class="tagline">CBSE Pattern | Hard Mock Test | 100 Questions</p>
+</header>
+
+<style> :
+.mainHeader{
+    text-align:center;
+    background:linear-gradient(135deg,#1e3c72,#2a5298);
+    color:white;
+    padding:25px;
+    border-radius:10px;
+    margin-bottom:20px;
+}
+
+.mainHeader h1{
+    margin:0;
+    font-size:32px;
+}
+
+.mainHeader h3{
+    margin:5px 0;
+    font-weight:normal;
+}
+
+.tagline{
+    font-size:14px;
+    opacity:0.9;
+}
+</style>
+
+<header>
+<h2>Social Science Quiz Class 10</h2>
+<div class="timer" id="timer">01:00:00</div>
+</header>
+
+<div class="container">
+
+<div class="sidebar hidden" id="paletteBox">
+<h3>Question Palette</h3>
+<div class="palette" id="palette"></div>
+</div>
+
+<div class="main">
+
+<!-- LOGIN -->
+<div id="loginPage">
+<h3>Student Login</h3>
+<input type="text" id="username" placeholder="Enter Your Name"><br><br>
+<input type="password" id="password" placeholder="Enter Password"><br><br>
+<button onclick="login()">Start Quiz</button>
+</div>
+
+<!-- QUIZ -->
+<div id="quizPage" class="hidden">
+<h3 id="questionText"></h3>
+<div id="optionsBox"></div>
+<button onclick="prevQ()">Previous</button>
+<button onclick="markReview()">Mark for Review</button>
+<button onclick="nextQ()">Next</button>
+<button onclick="submitTest()">Submit</button>
+</div>
+
+<!-- RESULT -->
+<div id="resultPage" class="hidden"></div>
+
+</div>
+</div>
+
+<script>
+
+/* Replace this with your full 100 questions */
+const questions = [
+
+/* ================= HISTORY (1–25) ================= */
+
+{section:"History",question:"Who was proclaimed German Emperor in 1871 at Versailles?",options:["Otto von Bismarck","Kaiser Wilhelm I","Giuseppe Mazzini","Napoleon III"],answer:"B"},
+{section:"History",question:"The Rowlatt Act was passed in which year?",options:["1917","1918","1919","1920"],answer:"C"},
+{section:"History",question:"The Civil Disobedience Movement began with:",options:["Quit India","Salt March","Non-Cooperation","Khilafat"],answer:"B"},
+{section:"History",question:"The Poona Pact was signed in:",options:["1930","1931","1932","1935"],answer:"C"},
+{section:"History",question:"The Great Depression started in:",options:["1925","1929","1935","1914"],answer:"B"},
+{section:"History",question:"Which leader led the Vietnam struggle against the USA?",options:["Ho Chi Minh","Sun Yat Sen","Mao Zedong","Kim Il Sung"],answer:"A"},
+{section:"History",question:"The Treaty of Versailles was signed in:",options:["1918","1919","1920","1921"],answer:"B"},
+{section:"History",question:"The Jallianwala Bagh massacre took place in:",options:["Delhi","Lahore","Amritsar","Kanpur"],answer:"C"},
+{section:"History",question:"The Non-Cooperation Movement was withdrawn after:",options:["Dandi March","Chauri Chaura incident","Poona Pact","Rowlatt Act"],answer:"B"},
+{section:"History",question:"Who founded the Swaraj Party?",options:["Nehru","Subhash Bose","C.R. Das","Gandhi"],answer:"C"},
+{section:"History",question:"The Frankfurt Parliament met in:",options:["Berlin","Vienna","Frankfurt","Rome"],answer:"C"},
+{section:"History",question:"The Khilafat Movement aimed to protect:",options:["British rule","Ottoman Caliph","Indian farmers","Zamindars"],answer:"B"},
+{section:"History",question:"The Simon Commission arrived in India in:",options:["1925","1927","1928","1930"],answer:"C"},
+{section:"History",question:"The Dandi March covered approx:",options:["120 km","240 km","300 km","400 km"],answer:"B"},
+{section:"History",question:"Who wrote 'Hind Swaraj'?",options:["Nehru","Gandhi","Tilak","Bose"],answer:"B"},
+{section:"History",question:"The Industrial Revolution first began in:",options:["France","Germany","Britain","USA"],answer:"C"},
+{section:"History",question:"Which crop was grown in Vietnam for export by French?",options:["Rice","Tea","Coffee","Cotton"],answer:"A"},
+{section:"History",question:"The Quit India Movement started in:",options:["1940","1941","1942","1945"],answer:"C"},
+{section:"History",question:"The first World War ended in:",options:["1918","1919","1920","1921"],answer:"A"},
+{section:"History",question:"The Salt Law was violated at:",options:["Sabarmati","Dandi","Bombay","Lahore"],answer:"B"},
+{section:"History",question:"The Berlin Conference was held in:",options:["1884","1890","1871","1905"],answer:"A"},
+{section:"History",question:"The Great Depression led to:",options:["Rise of Nazism","End of WWI","Industrial boom","Indian independence"],answer:"A"},
+{section:"History",question:"The Vernacular Press Act was passed in:",options:["1878","1885","1905","1919"],answer:"A"},
+{section:"History",question:"Who was the Viceroy during Quit India?",options:["Irwin","Curzon","Linlithgow","Wavell"],answer:"C"},
+{section:"History",question:"The INA was led by:",options:["Gandhi","Nehru","Subhash Bose","Tilak"],answer:"C"},
+
+/* ================= GEOGRAPHY (26–50) ================= */
+
+{section:"Geography",question:"Black soil is ideal for:",options:["Rice","Cotton","Tea","Jute"],answer:"B"},
+{section:"Geography",question:"Laterite soil forms due to:",options:["Low rainfall","Heavy rainfall","Snowfall","Volcano"],answer:"B"},
+{section:"Geography",question:"The largest iron ore producer is:",options:["Odisha","Punjab","Kerala","Gujarat"],answer:"A"},
+{section:"Geography",question:"Hirakud Dam is on:",options:["Krishna","Godavari","Mahanadi","Narmada"],answer:"C"},
+{section:"Geography",question:"India has how many major soil types?",options:["4","6","8","10"],answer:"C"},
+{section:"Geography",question:"Which port handles petroleum?",options:["Kandla","Mumbai","Paradip","Tuticorin"],answer:"B"},
+{section:"Geography",question:"Tropical evergreen forests receive rainfall above:",options:["100 cm","150 cm","200 cm","250 cm"],answer:"C"},
+{section:"Geography",question:"Which mineral is called 'brown diamond'?",options:["Iron","Coal","Copper","Bauxite"],answer:"B"},
+{section:"Geography",question:"The longest dam in India is:",options:["Bhakra","Tehri","Hirakud","Sardar Sarovar"],answer:"C"},
+{section:"Geography",question:"Which crop is a rabi crop?",options:["Rice","Maize","Wheat","Cotton"],answer:"C"},
+{section:"Geography",question:"Which state leads in rubber production?",options:["Kerala","Punjab","Bihar","UP"],answer:"A"},
+{section:"Geography",question:"Golden Quadrilateral connects:",options:["Villages","Four metros","Ports","Rivers"],answer:"B"},
+{section:"Geography",question:"Which soil is acidic?",options:["Alluvial","Red","Black","Arid"],answer:"B"},
+{section:"Geography",question:"The Sundarbans are famous for:",options:["Mangroves","Conifers","Grasslands","Thorn forests"],answer:"A"},
+{section:"Geography",question:"Which crop needs 24–30°C temperature?",options:["Tea","Rice","Wheat","Gram"],answer:"B"},
+{section:"Geography",question:"Which mineral is used in aircraft industry?",options:["Iron","Copper","Bauxite","Coal"],answer:"C"},
+{section:"Geography",question:"India ranks ____ in world population.",options:["1st","2nd","3rd","4th"],answer:"A"},
+{section:"Geography",question:"Which state has highest population density?",options:["UP","Bihar","Kerala","WB"],answer:"B"},
+{section:"Geography",question:"Tehri Dam is on:",options:["Yamuna","Ganga","Bhagirathi","Alaknanda"],answer:"C"},
+{section:"Geography",question:"Which port is tidal?",options:["Mumbai","Kandla","Chennai","Tuticorin"],answer:"B"},
+{section:"Geography",question:"Which is a kharif crop?",options:["Wheat","Mustard","Rice","Gram"],answer:"C"},
+{section:"Geography",question:"Alluvial soil is most fertile in:",options:["Plateau","Mountains","Plains","Desert"],answer:"C"},
+{section:"Geography",question:"Which is a non-conventional energy source?",options:["Coal","Petroleum","Wind","Iron"],answer:"C"},
+{section:"Geography",question:"India’s longest river is:",options:["Yamuna","Godavari","Ganga","Krishna"],answer:"C"},
+{section:"Geography",question:"Which industry is agro-based?",options:["Iron","Cotton textile","Cement","Steel"],answer:"B"},
+
+/* ================= CIVICS (51–75) ================= */
+
+{section:"Civics",question:"Power sharing reduces:",options:["Democracy","Conflict","Elections","Rights"],answer:"B"},
+{section:"Civics",question:"Belgium adopted:",options:["Unitary","Federal","Dictatorship","Monarchy"],answer:"B"},
+{section:"Civics",question:"India became republic in:",options:["1947","1950","1952","1962"],answer:"B"},
+{section:"Civics",question:"Election Commission is:",options:["Temporary","Independent","Private","Foreign"],answer:"B"},
+{section:"Civics",question:"Right to Constitutional Remedies is Article:",options:["19","21","32","14"],answer:"C"},
+{section:"Civics",question:"Lok Sabha members are elected for:",options:["4 yrs","5 yrs","6 yrs","7 yrs"],answer:"B"},
+{section:"Civics",question:"Which is not a Fundamental Right?",options:["Equality","Freedom","Property","Religion"],answer:"C"},
+{section:"Civics",question:"Model Code applies during:",options:["Emergency","War","Elections","Budget"],answer:"C"},
+{section:"Civics",question:"A coalition government is formed when:",options:["Single majority","No majority","President rule","Army rule"],answer:"B"},
+{section:"Civics",question:"Indian Constitution was drafted by:",options:["Nehru","Gandhi","Ambedkar","Rajendra Prasad"],answer:"C"},
+{section:"Civics",question:"Which body settles Centre-State disputes?",options:["Parliament","Supreme Court","President","PM"],answer:"B"},
+{section:"Civics",question:"Democracy improves:",options:["Dictatorship","Transparency","Inequality","Censorship"],answer:"B"},
+{section:"Civics",question:"Which is vertical power sharing?",options:["Legislature-Executive","Centre-State","Religion","Language"],answer:"B"},
+{section:"Civics",question:"Which country follows majoritarianism?",options:["Belgium","Sri Lanka","India","Nepal"],answer:"B"},
+{section:"Civics",question:"Gram Sabha is part of:",options:["Union","State","Local govt","Judiciary"],answer:"C"},
+{section:"Civics",question:"Which right protects minorities?",options:["Equality","Freedom","Cultural & Educational","Life"],answer:"C"},
+{section:"Civics",question:"MPs are elected by:",options:["MLAs","People","President","Judges"],answer:"B"},
+{section:"Civics",question:"Secularism means:",options:["State religion","No religion","Equal respect","Ban religion"],answer:"C"},
+{section:"Civics",question:"Lok Sabha is called:",options:["Upper House","Lower House","Council","Cabinet"],answer:"B"},
+{section:"Civics",question:"Rajya Sabha members serve for:",options:["2 yrs","4 yrs","6 yrs","5 yrs"],answer:"C"},
+{section:"Civics",question:"Which is horizontal power sharing?",options:["Centre-State","Legislature-Executive-Judiciary","Religion","Language"],answer:"B"},
+{section:"Civics",question:"Which body audits govt accounts?",options:["CAG","EC","UPSC","SC"],answer:"A"},
+{section:"Civics",question:"Universal Adult Franchise age:",options:["16","18","21","25"],answer:"B"},
+{section:"Civics",question:"Which country has unitary system?",options:["USA","India","UK","Belgium"],answer:"C"},
+{section:"Civics",question:"Judiciary is:",options:["Biased","Independent","Political","Private"],answer:"B"},
+
+/* ================= ECONOMICS (76–100) ================= */
+
+{section:"Economics",question:"HDI includes:",options:["Income only","Health, Education, Income","GDP only","Exports"],answer:"B"},
+{section:"Economics",question:"Primary sector includes:",options:["Banking","Manufacturing","Agriculture","Transport"],answer:"C"},
+{section:"Economics",question:"Tertiary sector is:",options:["Mining","Services","Factory","Farming"],answer:"B"},
+{section:"Economics",question:"Organized sector provides:",options:["No contract","Job security","Low wages","No benefits"],answer:"B"},
+{section:"Economics",question:"Globalisation increases:",options:["Isolation","Trade","Barriers","Ban imports"],answer:"B"},
+{section:"Economics",question:"MNC operates in:",options:["One country","Many countries","Village","State only"],answer:"B"},
+{section:"Economics",question:"GDP measures:",options:["Happiness","Total production","Exports only","Imports"],answer:"B"},
+{section:"Economics",question:"Unemployment in rural areas is:",options:["Seasonal","Permanent","Zero","None"],answer:"A"},
+{section:"Economics",question:"Green Revolution improved:",options:["Industry","Agriculture","Transport","Banking"],answer:"B"},
+{section:"Economics",question:"Which is a formal credit source?",options:["Moneylender","Bank","Friend","Trader"],answer:"B"},
+{section:"Economics",question:"Consumer Protection Act passed in:",options:["1986","1991","2000","1975"],answer:"A"},
+{section:"Economics",question:"Development means:",options:["Income only","Overall growth","GDP only","Exports"],answer:"B"},
+{section:"Economics",question:"Which is renewable?",options:["Coal","Petroleum","Solar","Iron"],answer:"C"},
+{section:"Economics",question:"Labour intensive means:",options:["More machines","More workers","No labour","Automation"],answer:"B"},
+{section:"Economics",question:"Which is public sector?",options:["TCS","Reliance","Railways","Infosys"],answer:"C"},
+{section:"Economics",question:"World Bank ranks countries by:",options:["HDI","Per capita income","GDP","Exports"],answer:"B"},
+{section:"Economics",question:"Which sector employs most Indians?",options:["Primary","Secondary","Tertiary","IT"],answer:"A"},
+{section:"Economics",question:"Disguised unemployment means:",options:["No job","Hidden unemployment","Seasonal","Permanent"],answer:"B"},
+{section:"Economics",question:"Which is capital intensive?",options:["Farming","IT industry","Handloom","Fishing"],answer:"B"},
+{section:"Economics",question:"Infant mortality measures:",options:["Birth rate","Death before age 1","Literacy","GDP"],answer:"B"},
+{section:"Economics",question:"Literacy improves:",options:["Ignorance","Human capital","Poverty","Debt"],answer:"B"},
+{section:"Economics",question:"Investment in education increases:",options:["Debt","Human capital","Pollution","Exports"],answer:"B"},
+{section:"Economics",question:"Which is informal sector?",options:["Govt office","Factory","Street vendor","Bank"],answer:"C"},
+{section:"Economics",question:"Trade barrier example:",options:["Import duty","Free trade","Subsidy","Export"],answer:"A"},
+{section:"Economics",question:"Which organisation promotes global trade?",options:["IMF","WTO","UNESCO","WHO"],answer:"B"}
+
+];
+
+let current=0;
+let responses=new Array(questions.length).fill(null);
+let review=new Array(questions.length).fill(false);
+let time=3600;
+let timerInterval;
+let currentUser="";
+
+function login(){
+let user=document.getElementById("username").value;
+let pass=document.getElementById("password").value;
+
+if(pass==="student123" && user!==""){
+currentUser=user;
+document.getElementById("loginPage").classList.add("hidden");
+document.getElementById("quizPage").classList.remove("hidden");
+document.getElementById("paletteBox").classList.remove("hidden");
+generatePalette();
+startTimer();
+loadQuestion();
+}else{
+alert("Invalid details");
+}
+}
+
+function startTimer(){
+timerInterval=setInterval(()=>{
+time--;
+let h=Math.floor(time/3600);
+let m=Math.floor((time%3600)/60);
+let s=time%60;
+document.getElementById("timer").innerText=
+String(h).padStart(2,'0')+":"+
+String(m).padStart(2,'0')+":"+
+String(s).padStart(2,'0');
+
+if(time<=0){
+clearInterval(timerInterval);
+submitTest();
+}
+},1000);
+}
+
+function generatePalette(){
+let palette=document.getElementById("palette");
+palette.innerHTML="";
+questions.forEach((q,i)=>{
+let btn=document.createElement("button");
+btn.innerText=i+1;
+btn.className="notVisited";
+btn.onclick=()=>{current=i;loadQuestion();}
+palette.appendChild(btn);
+});
+}
+
+function loadQuestion(){
+let q=questions[current];
+document.getElementById("questionText").innerText=
+(current+1)+". "+q.question;
+
+let html="";
+q.options.forEach((opt,i)=>{
+let letter=["A","B","C","D"][i];
+html+=`
+<div>
+<input type="radio" name="opt"
+value="${letter}"
+${responses[current]==letter?"checked":""}
+onclick="selectOption('${letter}')">
+${letter}. ${opt}
+</div>`;
+});
+document.getElementById("optionsBox").innerHTML=html;
+
+updatePalette();
+}
+
+function selectOption(letter){
+responses[current]=letter;
+review[current]=false;
+updatePalette();
+}
+
+function nextQ(){
+if(current<questions.length-1){
+current++;
+loadQuestion();
+}
+}
+
+function prevQ(){
+if(current>0){
+current--;
+loadQuestion();
+}
+}
+
+function markReview(){
+review[current]=true;
+updatePalette();
+}
+
+function updatePalette(){
+let buttons=document.querySelectorAll(".palette button");
+buttons.forEach((btn,i)=>{
+btn.className="";
+if(i==current) btn.classList.add("current");
+if(responses[i]) btn.classList.add("answered");
+else btn.classList.add("notVisited");
+if(review[i]) btn.classList.add("review");
+});
+}
+
+function submitTest(){
+clearInterval(timerInterval);
+
+document.getElementById("quizPage").classList.add("hidden");
+document.getElementById("paletteBox").classList.add("hidden");
+
+let score=0;
+let html="<div class='resultBox'>";
+html+=`<h2>Detailed Result Analysis</h2>`;
+html+=`<p><b>Name:</b> ${currentUser}</p>`;
+
+questions.forEach((q,i)=>{
+let userAns=responses[i];
+let correctAns=q.answer;
+if(userAns===correctAns) score++;
+
+html+=`<hr><p><b>Q${i+1}. ${q.question}</b></p>`;
+
+q.options.forEach((opt,index)=>{
+let letter=["A","B","C","D"][index];
+let className="";
+
+if(letter===correctAns) className="correct";
+if(letter===userAns && userAns!==correctAns) className="wrong";
+if(letter===userAns && userAns===correctAns) className="selectedCorrect";
+
+html+=`<div class="${className}">${letter}. ${opt}</div>`;
+});
+
+if(!userAns){
+html+=`<div class="notAttempted">Not Attempted</div>`;
+}
+});
+
+let percentage=((score/questions.length)*100).toFixed(2);
+
+html+=`
+<hr>
+<h3>Total Score: ${score}/${questions.length}</h3>
+<h3>Percentage: ${percentage}%</h3>
+<button onclick="downloadPDF('${currentUser}',${score},${percentage})">
+Download Result PDF
+
+</button>
+</div>`;
+
+document.getElementById("resultPage").innerHTML=html;
+document.getElementById("resultPage").classList.remove("hidden");
+}
+
+function downloadPDF(name,score,percentage){
+const { jsPDF } = window.jspdf;
+const doc=new jsPDF();
+
+doc.text("Social Science Quiz Class 10 - Result",20,20);
+doc.text("Name: "+name,20,40);
+doc.text("Score: "+score,20,50);
+doc.text("Percentage: "+percentage+"%",20,60);
+
+doc.save(name+"_Result.pdf");
+}
+
+</script>
+<footer class="creatorFooter">
+    <p>Developed & Designed By</p>
+    <h3>Akshaydeep Vats</h3>
+    <p>Class 12 | Science Stream</p>
+</footer>
+<style> :
+.creatorFooter{
+    text-align:center;
+    margin-top:40px;
+    padding:20px;
+    background:#f1f1f1;
+    border-top:3px solid #2a5298;
+    border-radius:10px;
+}
+
+.creatorFooter h3{
+    margin:5px 0;
+    color:#2a5298;
+}
+</style>
+</body>
+</html>
